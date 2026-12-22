@@ -190,27 +190,18 @@ export function SupplierPartTable({
         accessor: 'available',
         sortable: true,
         defaultVisible: false,
-        filter: 'has_stock',
         render: (record: any) => {
-          const extra = [];
-          let availability: number | string = '-';
-
-          if (
-            record.availability === null ||
-            record.availability === undefined
-          ) {
-            availability = '-';
-          } else {
-            availability = formatDecimal(record.availability) || '-';
+          // An undated zero can be the default for an unobserved supplier part.
+          if (!record.availability_updated || record.available == null) {
+            return '-';
           }
 
-          if (record.availability_updated) {
-            extra.push(
-              <Text>
-                {t`Updated`} : {record.availability_updated}
-              </Text>
-            );
-          }
+          const availability = formatDecimal(record.available) ?? '-';
+          const extra = [
+            <Text>
+              {t`Updated`} : {record.availability_updated}
+            </Text>
+          ];
 
           return <TableHoverCard value={availability} extra={extra} />;
         }
